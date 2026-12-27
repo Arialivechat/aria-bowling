@@ -1,191 +1,169 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>ARIA BOWLING 3D</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#07111e;color:white;font-family:Tahoma;overflow:hidden}
-header{height:58px;background:#101e31;display:flex;align-items:center;justify-content:space-between;padding:0 15px}
-h2{font-size:17px;color:#39caff;margin:0}
-button{border:0;border-radius:10px;padding:11px 15px;background:#087fbd;color:white;font-weight:bold}
-#game{width:100%;height:calc(100dvh - 58px);display:block;touch-action:none}
-#panel{position:absolute;bottom:15px;left:12px;right:12px;display:flex;justify-content:center;gap:10px;align-items:center}
-#power{width:130px;accent-color:#29bfff}
-#hint{position:absolute;top:72px;left:0;right:0;text-align:center;color:#c9e8ff;font-size:12px;pointer-events:none}
-#score{position:absolute;top:105px;right:15px;background:#10243a;padding:10px;border-radius:10px}
-</style>
-</head>
+*{box-sizing:border-box}body{margin:0;background:#07111f;color:#f5f7fb;font-family:Tahoma,Arial,sans-serif}
+header{padding:13px;text-align:center;background:#101e31;border-bottom:1px solid #263a55}h1{font-size:22px;margin:0;color:#7dd3fc}header p{font-size:12px;color:#b8c5d6;margin:7px 0 0}
+main{max-width:980px;margin:auto;padding:12px}#stage{height:min(64vh,560px);min-height:340px;background:#0b1727;border:1px solid #29405d;border-radius:16px;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none}.panel{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.control{background:#122238;border:1px solid #263d5a;border-radius:14px;padding:12px}label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px}
+input{width:100%;accent-color:#38bdf8}button{border:0;border-radius:12px;background:#0284c7;color:white;font-weight:bold;padding:14px;width:100%;font-size:15px;margin-top:10px}
+button:disabled{opacity:.45}#status{text-align:center;color:#cbd5e1;font-size:13px;padding:12px;line-height:1.8}#score{text-align:center;font-size:14px;color:#fde68a;padding:5px}
+.hint{text-align:center;color:#9fb0c5;font-size:11px;margin:8px 0}
+@media(max-width:600px){.panel{grid-template-columns:1fr}#stage{height:55vh;min-height:330px}}
+.topbar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:10px 0}
+.player{font-size:13px;color:#dbeafe;background:#122238;border:1px solid #263d5a;padding:9px 12px;border-radius:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menubtn{width:auto;margin:0;padding:10px 14px;background:#1e3a5f}
+.zoomtools{position:absolute;z-index:3;left:10px;bottom:10px;display:flex;gap:6px;direction:ltr}
+.zoomtools button{width:42px;height:42px;padding:0;margin:0;font-size:22px;background:#122b45cc;border:1px solid #66809d}
+#stage{position:relative}
+.modal{display:none;position:fixed;inset:0;background:#0009;z-index:20;align-items:center;justify-content:center;padding:18px}
+.modal.show{display:flex}.modalbox{width:min(420px,100%);background:#102137;border:1px solid #38516f;border-radius:18px;padding:18px;box-shadow:0 20px 60px #0009}
+.modalbox h2{margin:0 0 14px;color:#7dd3fc;font-size:19px}.modalbox label{display:block;margin:12px 0 6px}
+.modalbox input[type=text]{width:100%;padding:12px;border-radius:10px;border:1px solid #52677f;background:#071525;color:white;font:14px Tahoma}
+.modalbox .checkrow{display:flex;align-items:center;gap:10px;margin:12px 0}.modalbox .checkrow input{width:auto}
+.modalactions{display:flex;gap:8px}.modalactions button{flex:1}
+.zoomlabel{position:absolute;left:10px;top:10px;z-index:2;background:#071525bb;color:#dbeafe;padding:6px 9px;border-radius:9px;font-size:11px}
+</style></head>
 <body>
-<header>
-<h2>🎳 ARIA BOWLING</h2>
-<button id="sound">🔊 صدا روشن</button>
-</header>
-<div id="hint">برای هدف‌گیری انگشتت را روی زمین بکش، سپس پرتاب کن</div>
-<div id="score">امتیاز: <span id="points">0</span></div>
-<canvas id="game"></canvas>
-<div id="panel">
-<label>قدرت <input id="power" type="range" min="5" max="18" value="12"></label>
-<button id="throw">پرتاب توپ 🎳</button>
-<button id="reset">شروع مجدد</button>
+<header><h1>🎳 ARIA BOWLING</h1><p>نسخه سه‌بعدی — مسیر ثابت، پین‌های اصلاح‌شده و خط راهنمای زاویه</p></header>
+<main>
+<div class="topbar"><div class="player" id="playerLabel">بازیکن: مهمان</div><div style="display:flex;gap:6px"><button class="menubtn" id="socialOpen">👥 دوستان و آنلاین</button><button class="menubtn" id="menuOpen">⚙ تنظیمات</button></div></div>
+<div id="stage">
+  <div class="zoomlabel">زوم: دو انگشت / دکمه‌ها</div>
+  <div class="zoomtools"><button id="zoomIn" aria-label="Zoom in">+</button><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomReset" aria-label="Reset zoom">↺</button></div>
 </div>
+<div class="hint">خط آبی روی مسیر، جهت دقیق پرتاب توپ را قبل از پرتاب نشان می‌دهد.</div>
+<div id="score">امتیاز: ۰ | پرتاب: ۱ از ۲</div>
+<div class="panel">
+<div class="control"><label>زاویه پرتاب <b id="aimVal">۰°</b></label><input id="aim" type="range" min="-18" max="18" value="0"></div>
+<div class="control"><label>قدرت پرتاب <b id="powerVal">۷۰٪</b></label><input id="power" type="range" min="35" max="100" value="70"></div>
+</div><button id="throw">پرتاب توپ</button><button id="reset" style="background:#334155">شروع دوباره</button>
+<div id="status">زاویه را تغییر بده؛ خط آبی مسیر توپ را قبل از پرتاب نشان می‌دهد.</div></main>
+<div class="modal" id="menuModal"><div class="modalbox">
+<h2>منوی ARIA BOWLING</h2>
+<label for="playerName">نام بازیکن</label><input id="playerName" type="text" maxlength="18" placeholder="نام خودت را وارد کن">
+<div class="checkrow"><input id="soundToggle" type="checkbox" checked><label for="soundToggle" style="margin:0">صدای بازی (آماده‌سازی برای نسخه بعد)</label></div>
+<div class="checkrow"><input id="guideToggle" type="checkbox" checked><label for="guideToggle" style="margin:0">نمایش خط راهنمای زاویه</label></div>
+<label>بزرگ‌نمایی دوربین</label><input id="zoomRange" type="range" min="14" max="29" value="19">
+<div class="modalactions"><button id="saveSettings">ذخیره تنظیمات</button><button id="menuClose" style="background:#334155">بستن</button></div>
+<button id="menuNewGame" style="background:#475569">شروع بازی جدید</button>
+<p style="font-size:11px;color:#9fb0c5;line-height:1.8">نام و تنظیمات فعلاً روی همین دستگاه ذخیره می‌شوند. حساب آنلاین و رتبه‌بندی هنوز به سرور متصل نیست.</p>
+</div></div>
+
+<div class="modal" id="socialModal"><div class="modalbox">
+<h2>👥 بازی آنلاین و دوستان</h2>
+<div class="onlineStatus" id="onlineStatus">● سرور آنلاین هنوز متصل نشده است</div>
+<button id="randomMatch" disabled>🎲 مسابقه تصادفی</button>
+<button id="inviteFriend" disabled style="background:#25634d">🤝 بازی با دوست</button>
+<label for="friendSearch">جست‌وجوی نام کاربری</label>
+<div class="inlineRow"><input id="friendSearch" type="text" maxlength="24" placeholder="نام کاربری دوست"><button id="searchFriend" disabled>جست‌وجو</button></div>
+<div id="friendResults" class="socialResult">پس از راه‌اندازی سرور، کاربران اینجا نمایش داده می‌شوند.</div>
+<label>فهرست دوستان</label><div id="friendsList" class="socialResult">هنوز فهرست دوستان به سرور وصل نشده است.</div>
+<label>پیام حین مسابقه</label>
+<div id="chatLog" class="chatLog"><div class="socialResult">گفت‌وگوی مسابقه پس از اتصال سرور فعال می‌شود.</div></div>
+<div class="inlineRow"><input id="chatInput" type="text" maxlength="300" placeholder="پیام بنویس..." disabled><button id="sendChat" disabled>ارسال</button></div>
+<div class="modalactions"><button id="socialClose" style="background:#334155">بستن</button></div>
+<p style="font-size:11px;color:#9fb0c5;line-height:1.9">این بخش فعلاً رابط کاربری آماده است. برای جست‌وجوی واقعی کاربران، دوستی، مسابقه تصادفی و پیام‌رسانی باید سرور و پایگاه داده بازی راه‌اندازی شود.</p>
+</div></div>
+
+<script>
+// Lightweight synthesized bowling sound effects; no audio files or external services required.
+(function(){
+ let ctx=null, enabled=true;
+ function audio(){if(!ctx){const A=window.AudioContext||window.webkitAudioContext;if(A)ctx=new A()}if(ctx&&ctx.state==="suspended")ctx.resume();return ctx}
+ function tone(freq,duration,type="sine",gain=.12,slide=0){const c=audio();if(!c||!enabled)return;const o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.type=type;o.frequency.setValueAtTime(freq,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide),t+duration);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+duration+.03)}
+ window.ariaSfx={setEnabled(v){enabled=!!v},roll(){tone(115,.65,"triangle",.055,-45)},hit(){tone(210,.12,"square",.10,-110);setTimeout(()=>tone(145,.18,"triangle",.075,-70),55)},fall(){tone(330,.12,"sine",.07,-180);setTimeout(()=>tone(95,.25,"triangle",.08,-45),80)},finish(){tone(520,.16,"sine",.08,80);setTimeout(()=>tone(660,.22,"sine",.08,100),150)}};
+})();
+</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js';
-
-const canvas=document.querySelector('#game');
-const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x101d30);
-scene.fog=new THREE.Fog(0x101d30,22,55);
-
-const camera=new THREE.PerspectiveCamera(48,innerWidth/(innerHeight-58),.1,100);
-camera.position.set(0,8,17);
-camera.lookAt(0,0,-5);
-
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.setSize(innerWidth,innerHeight-58);
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-
-scene.add(new THREE.HemisphereLight(0xffffff,0x26354a,2));
-const light=new THREE.DirectionalLight(0xffffff,3);
-light.position.set(-5,12,8);
-light.castShadow=true;
-scene.add(light);
-
-const world=new CANNON.World({gravity:new CANNON.Vec3(0,-9.82,0)});
-world.broadphase=new CANNON.SAPBroadphase(world);
-world.allowSleep=true;
-const mat=new CANNON.Material();
-world.defaultContactMaterial.friction=.35;
-world.defaultContactMaterial.restitution=.12;
-
-function box(w,h,d,x,y,z,color,staticBody=true){
- const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color,roughness:.35}));
- mesh.position.set(x,y,z);mesh.receiveShadow=true;mesh.castShadow=true;scene.add(mesh);
- const body=new CANNON.Body({mass:staticBody?0:1,material:mat,shape:new CANNON.Box(new CANNON.Vec3(w/2,h/2,d/2))});
- body.position.set(x,y,z);world.addBody(body);
- return {mesh,body};
+const $=s=>document.querySelector(s),stage=$('#stage'),statusEl=$('#status');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0b1727);scene.fog=new THREE.Fog(0x0b1727,26,52);
+const camera=new THREE.PerspectiveCamera(46,1,.1,100);let cameraDistance=19;const cameraTarget=new THREE.Vector3(0,0,-5.2);function applyCamera(){camera.position.set(0,8.2,cameraDistance);camera.lookAt(cameraTarget)}applyCamera();
+let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});}catch(err){stage.innerHTML='<div style="padding:24px;color:white;text-align:center">مرورگر این دستگاه از WebGL پشتیبانی نمی‌کند. لطفاً با Chrome به‌روز امتحان کن.</div>';throw err;}renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;stage.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd8edff,0x263344,2));const sun=new THREE.DirectionalLight(0xffffff,2.2);sun.position.set(-5,13,7);sun.castShadow=true;scene.add(sun);
+const world=new CANNON.World({gravity:new CANNON.Vec3(0,-9.82,0)});world.broadphase=new CANNON.SAPBroadphase(world);world.allowSleep=true;world.defaultContactMaterial.friction=.35;world.defaultContactMaterial.restitution=.12;
+const laneMat=new CANNON.Material('lane'),ballMat=new CANNON.Material('ball'),pinMat=new CANNON.Material('pin');
+world.addContactMaterial(new CANNON.ContactMaterial(laneMat,ballMat,{friction:.2,restitution:.06}));
+world.addContactMaterial(new CANNON.ContactMaterial(laneMat,pinMat,{friction:.42,restitution:.025}));
+world.addContactMaterial(new CANNON.ContactMaterial(ballMat,pinMat,{friction:.2,restitution:.18}));
+function staticBox(x,y,z,sx,sy,sz,color){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),new THREE.MeshStandardMaterial({color,roughness:.72}));
+ m.position.set(x,y,z);m.receiveShadow=true;scene.add(m);
+ const b=new CANNON.Body({mass:0,type:CANNON.Body.STATIC,material:laneMat,shape:new CANNON.Box(new CANNON.Vec3(sx/2,sy/2,sz/2)),position:new CANNON.Vec3(x,y,z)});
+ world.addBody(b);return m;
 }
-
-box(7,.5,34,0,-.3,-9,0x9b6435);
-box(8,.4,1,0,-.1,-26,0x243b53);
-box(.25,1,34,-3.6,.25,-9,0x334a60);
-box(.25,1,34,3.6,.25,-9,0x334a60);
-
-const lane=new THREE.Mesh(new THREE.BoxGeometry(6.9,.04,33),new THREE.MeshStandardMaterial({color:0xc38a4c,roughness:.28}));
-lane.position.set(0,-.025,-9);scene.add(lane);
-
-const bodies=[];
-const pins=[];
+// تمام قطعات مسیر و دیواره‌ها فقط اجسام STATIC هستند.
+staticBox(0,-.18,-5.2,5.2,.36,24,0x9b7548);
+staticBox(-2.68,.22,-5.2,.18,.45,24,0x64748b);staticBox(2.68,.22,-5.2,.18,.45,24,0x64748b);
+staticBox(0,-.55,-5.2,7,.35,25,0x263449);
+const laneMarks=new THREE.Group();for(let x of [-1.7,-.85,0,.85,1.7]){const m=new THREE.Mesh(new THREE.BoxGeometry(.022,.014,21),new THREE.MeshBasicMaterial({color:0xf4d7a1,transparent:true,opacity:.45}));m.position.set(x,.012,-5.2);laneMarks.add(m)}scene.add(laneMarks);
+// خط راهنما، از محل توپ تا نقطه‌ای در مسیر پین‌ها؛ با تغییر زاویه به‌روز می‌شود.
+const guideMat=new THREE.MeshBasicMaterial({color:0x22d3ee});
+const guide=new THREE.Mesh(new THREE.BoxGeometry(.055,.025,1),guideMat);scene.add(guide);guide.visible=true;
+const guideDot=new THREE.Mesh(new THREE.SphereGeometry(.11,16,12),new THREE.MeshBasicMaterial({color:0xfacc15}));scene.add(guideDot);
+function updateGuide(){const a=Number($('#aim').value)*Math.PI/180;const start=new THREE.Vector3(0,.045,2.7),end=new THREE.Vector3(Math.sin(a)*8,.045,-5.3);guide.position.copy(start).add(end).multiplyScalar(.5);guide.scale.z=start.distanceTo(end);guide.rotation.y=Math.atan2(end.x-start.x,end.z-start.z);guideDot.position.copy(end)}
 function makePin(x,z){
- const group=new THREE.Group();
- const white=new THREE.MeshStandardMaterial({color:0xf5f3ed,roughness:.23});
- const red=new THREE.MeshStandardMaterial({color:0xd92d38,roughness:.3});
- const base=new THREE.Mesh(new THREE.CylinderGeometry(.28,.31,.16,24),white);
- base.position.y=.12;group.add(base);
- const belly=new THREE.Mesh(new THREE.SphereGeometry(.25,24,18),white);
- belly.scale.set(1,1.35,1);belly.position.y=.39;group.add(belly);
- const neck=new THREE.Mesh(new THREE.CylinderGeometry(.105,.14,.35,20),white);
- neck.position.y=.68;group.add(neck);
- const head=new THREE.Mesh(new THREE.SphereGeometry(.14,20,16),white);
- head.position.y=.91;group.add(head);
- const stripe=new THREE.Mesh(new THREE.TorusGeometry(.115,.035,8,24),red);
- stripe.rotation.x=Math.PI/2;stripe.position.y=.62;group.add(stripe);
- group.position.set(x,0,z);scene.add(group);
- const shape=new CANNON.Cylinder(.23,.29,.95,12);
- const body=new CANNON.Body({mass:1,material:mat,shape,position:new CANNON.Vec3(x,.48,z)});
- body.linearDamping=.25;body.angularDamping=.4;world.addBody(body);
- pins.push({group,body});
+ const group=new THREE.Group(),white=new THREE.MeshStandardMaterial({color:0xf8fafc,roughness:.28}),red=new THREE.MeshStandardMaterial({color:0xdc2626,roughness:.35});
+ const profile=[new THREE.Vector2(0,0),new THREE.Vector2(.17,0),new THREE.Vector2(.19,.10),new THREE.Vector2(.21,.19),new THREE.Vector2(.17,.34),new THREE.Vector2(.105,.50),new THREE.Vector2(.085,.65),new THREE.Vector2(.12,.79),new THREE.Vector2(.13,.91),new THREE.Vector2(.08,1.02),new THREE.Vector2(0,1.04)];
+ const bodyMesh=new THREE.Mesh(new THREE.LatheGeometry(profile,24),white);bodyMesh.position.y=-.52;bodyMesh.castShadow=true;group.add(bodyMesh);
+ for(const yy of [.17,.25]){const band=new THREE.Mesh(new THREE.TorusGeometry(.105,.023,8,24),red);band.rotation.x=Math.PI/2;band.position.y=yy;group.add(band)}
+ group.position.set(x,.52,z);scene.add(group);
+ // شکل برخورد چندبخشی شبیه فرم واقعی پین است، نه یک استوانه باریک و یکنواخت.
+ const b=new CANNON.Body({mass:1.05,material:pinMat,allowSleep:true,sleepSpeedLimit:.12,sleepTimeLimit:.8,linearDamping:.12,angularDamping:.2});
+ b.addShape(new CANNON.Cylinder(.16,.19,.18,12),new CANNON.Vec3(0,-.42,0));
+ b.addShape(new CANNON.Cylinder(.10,.16,.34,12),new CANNON.Vec3(0,-.16,0));
+ b.addShape(new CANNON.Cylinder(.075,.10,.27,12),new CANNON.Vec3(0,.145,0));
+ b.addShape(new CANNON.Sphere(.105),new CANNON.Vec3(0,.39,0));
+ b.position.set(x,.52,z);b.addEventListener('collide',()=>window.ariaSfx?.hit());world.addBody(b);return {mesh:group,body:b};
 }
-let idx=0;
-for(let row=0;row<4;row++){
- for(let col=0;col<=row;col++){
-  makePin((col-row/2)*.72,-19+row*1.05);
+const ballMesh=new THREE.Mesh(new THREE.SphereGeometry(.34,32,24),new THREE.MeshStandardMaterial({color:0x1687e8,metalness:.2,roughness:.22}));ballMesh.castShadow=true;scene.add(ballMesh);
+const ballBody=new CANNON.Body({mass:5,material:ballMat,shape:new CANNON.Sphere(.34),linearDamping:.1,angularDamping:.16});world.addBody(ballBody);
+let pins=[],throwCount=0,score=0,rolling=false,settle=0;
+function makeRack(){pins=[];const rows=[[0],[-.29,.29],[-.58,0,.58],[-.87,-.29,.29,.87]];rows.forEach((xs,row)=>xs.forEach(x=>pins.push(makePin(x,-10.8-row*.58))))}
+function resetBall(){ballBody.velocity.set(0,0,0);ballBody.angularVelocity.set(0,0,0);ballBody.position.set(0,.36,2.7);ballBody.quaternion.set(0,0,0,1);ballBody.type=CANNON.Body.KINEMATIC;ballBody.mass=0;ballBody.updateMassProperties();ballMesh.position.copy(ballBody.position)}
+function updateScore(){$('#score').textContent=`امتیاز: ${score} | پرتاب: ${Math.min(throwCount+1,2)} از ۲`}
+function newGame(){for(const p of pins){world.removeBody(p.body);scene.remove(p.mesh)}pins=[];throwCount=0;score=0;rolling=false;settle=0;makeRack();resetBall();updateGuide();updateScore();$('#throw').disabled=false;statusEl.textContent='مسیر و دیواره‌ها ثابت‌اند. خط آبی جهت پرتاب را نشان می‌دهد.'}
+function launch(){if(rolling||throwCount>=2)return;window.ariaSfx?.roll();const a=Number($('#aim').value)*Math.PI/180,p=Number($('#power').value)/100;
+ ballBody.type=CANNON.Body.DYNAMIC;ballBody.mass=5;ballBody.updateMassProperties();ballBody.wakeUp();ballBody.position.set(0,.36,2.7);
+ ballBody.velocity.set(Math.sin(a)*(3+2*p),0,-(18+10*p));ballBody.angularVelocity.set(0,0,0);rolling=true;settle=0;throwCount++;$('#throw').disabled=true;updateScore();statusEl.textContent='توپ حرکت کرد؛ برخورد پین‌ها را تماشا کن.'}
+$('#throw').addEventListener('click',launch);$('#reset').addEventListener('click',newGame);
+$('#aim').addEventListener('input',()=>{$('#aimVal').textContent=$('#aim').value+'°';updateGuide()});
+$('#power').addEventListener('input',()=>$('#powerVal').textContent=$('#power').value+'٪');
+// Sound toggle controls synthesized effects.
+if($('#soundToggle'))$('#soundToggle').addEventListener('change',e=>window.ariaSfx?.setEnabled(e.target.checked));
+if($('#socialOpen'))$('#socialOpen').addEventListener('click',()=>$('#socialModal').classList.add('show'));
+if($('#socialClose'))$('#socialClose').addEventListener('click',()=>$('#socialModal').classList.remove('show'));
+['randomMatch','inviteFriend','searchFriend','sendChat'].forEach(id=>{const el=$('#'+id);if(el)el.title='برای فعال شدن، سرور آنلاین بازی باید راه‌اندازی شود'});
+
+// Zoom: buttons, mouse wheel and two-finger pinch on touch screens.
+function setZoom(v){cameraDistance=Math.max(14,Math.min(29,v));applyCamera();$('#zoomRange').value=cameraDistance}
+if($('#zoomIn'))$('#zoomIn').addEventListener('click',()=>setZoom(cameraDistance-1.5));
+if($('#zoomOut'))$('#zoomOut').addEventListener('click',()=>setZoom(cameraDistance+1.5));
+if($('#zoomReset'))$('#zoomReset').addEventListener('click',()=>setZoom(19));
+stage.addEventListener('wheel',e=>{e.preventDefault();setZoom(cameraDistance+(e.deltaY>0?1.2:-1.2))},{passive:false});
+let pinchStart=0,pinchZoom=19;
+stage.addEventListener('touchstart',e=>{if(e.touches.length===2){pinchStart=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);pinchZoom=cameraDistance}},{passive:true});
+stage.addEventListener('touchmove',e=>{if(e.touches.length===2&&pinchStart>0){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);setZoom(pinchZoom-(d-pinchStart)*.025)}},{passive:true});
+if($('#menuOpen'))$('#menuOpen').addEventListener('click',()=>$('#menuModal').classList.add('show'));
+if($('#menuClose'))$('#menuClose').addEventListener('click',()=>$('#menuModal').classList.remove('show'));
+$('#saveSettings').addEventListener('click',()=>{const name=$('#playerName').value.trim()||'مهمان';$('#playerLabel').textContent='بازیکن: '+name;$('#guideToggle').checked?guide.visible=true:guide.visible=false;setZoom(Number($('#zoomRange').value));try{localStorage.setItem('ariaBowlingName',name);localStorage.setItem('ariaBowlingGuide',$('#guideToggle').checked?'1':'0');localStorage.setItem('ariaBowlingZoom',String(cameraDistance));localStorage.setItem('ariaBowlingSound',$('#soundToggle').checked?'1':'0')}catch(e){}$('#menuModal').classList.remove('show');statusEl.textContent='تنظیمات ذخیره شد.'});
+$('#menuNewGame').addEventListener('click',()=>{newGame();$('#menuModal').classList.remove('show')});
+try{const savedName=localStorage.getItem('ariaBowlingName');if(savedName){$('#playerName').value=savedName;$('#playerLabel').textContent='بازیکن: '+savedName}const gz=localStorage.getItem('ariaBowlingZoom');if(gz)setZoom(Number(gz));const gg=localStorage.getItem('ariaBowlingGuide');if(gg!==null){$('#guideToggle').checked=gg==='1';guide.visible=gg==='1'}const ss=localStorage.getItem('ariaBowlingSound');if(ss!==null)$('#soundToggle').checked=ss==='1'}catch(e){}
+$('#zoomRange').addEventListener('input',e=>setZoom(Number(e.target.value)));
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(stage);resize();
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.033);world.step(1/60,dt,4);
+ ballMesh.position.copy(ballBody.position);ballMesh.quaternion.copy(ballBody.quaternion);
+ for(const p of pins){p.mesh.position.copy(p.body.position);p.mesh.quaternion.copy(p.body.quaternion)}
+ if(rolling){const stopped=ballBody.velocity.length()<.2&&pins.every(p=>p.body.velocity.length()<.2&&p.body.angularVelocity.length()<.25);
+ if(stopped)settle+=dt;else settle=0;
+ if(settle>1.1||ballBody.position.z < -17){rolling=false;const down=pins.filter(p=>p.body.position.y<.34||Math.abs(p.body.quaternion.x)>.32||Math.abs(p.body.quaternion.z)>.32).length();score+=down;updateScore();if(down>0)window.ariaSfx?.fall();else window.ariaSfx?.finish();statusEl.textContent=`${down} پین افتاد. ${throwCount<2?'برای پرتاب دوم آماده‌ای.':'راند تمام شد؛ برای شروع دوباره دکمه را بزن.'}`;if(throwCount<2){resetBall();$('#throw').disabled=false}}
  }
-}
-makePin(0,-14.5);
-
-const ballMat=new THREE.MeshStandardMaterial({color:0x168fe1,metalness:.45,roughness:.2});
-const ball=new THREE.Mesh(new THREE.SphereGeometry(.48,32,24),ballMat);
-ball.castShadow=true;scene.add(ball);
-const ballBody=new CANNON.Body({mass:5,material:mat,shape:new CANNON.Sphere(.48),position:new CANNON.Vec3(0,.5,5)});
-world.addBody(ballBody);
-
-let aiming=0,shot=false,score=0,muted=false;
-function reset(){
- ballBody.position.set(0,.5,5);ballBody.velocity.setZero();ballBody.angularVelocity.setZero();ballBody.quaternion.set(0,0,0,1);
- ball.position.set(0,.5,5);
- pins.forEach((p,i)=>{
- const row=Math.floor((Math.sqrt(8*i+1)-1)/2);
- const col=i-row*(row+1)/2;
- const x=(col-row/2)*.72,z=-19+row*1.05;
- p.body.position.set(x,.48,z);p.body.velocity.setZero();p.body.angularVelocity.setZero();p.body.quaternion.set(0,0,0,1);
- p.group.position.set(x,0,z);p.group.quaternion.identity();
- });
- shot=false;
-}
-const audio=new (window.AudioContext||window.webkitAudioContext)();
-function beep(freq,duration,volume=.05){
- if(muted)return;
- if(audio.state==='suspended')audio.resume();
- const o=audio.createOscillator(),g=audio.createGain();
- o.type='sine';o.frequency.value=freq;g.gain.value=volume;
- o.connect(g);g.connect(audio.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);o.stop(audio.currentTime+duration);
-}
-document.querySelector('#sound').onclick=()=>{
- muted=!muted;document.querySelector('#sound').textContent=muted?'🔇 صدا خاموش':'🔊 صدا روشن';
-};
-document.querySelector('#throw').onclick=()=>{
- if(shot)return;
- shot=true;
- if(audio.state==='suspended')audio.resume();
- const power=+document.querySelector('#power').value;
- ballBody.velocity.set(aiming*2.2,0,-power);
- ballBody.angularVelocity.set(0,4,0);
- beep(180,.2,.025);
-};
-document.querySelector('#reset').onclick=()=>{reset();};
-
-canvas.addEventListener('pointermove',e=>{
- if(shot)return;
- const rect=canvas.getBoundingClientRect();
- aiming=Math.max(-1,Math.min(1,((e.clientX-rect.left)/rect.width-.5)*2));
-});
-
-let last=performance.now(),lastHit=0;
-world.addEventListener('beginContact',()=>{
- const now=performance.now();
- if(now-lastHit>180){beep(105,.12,.04);lastHit=now;}
-});
-function animate(now){
- requestAnimationFrame(animate);
- const dt=Math.min((now-last)/1000,.033);last=now;
- world.step(1/60,dt,3);
- ball.position.copy(ballBody.position);
- ball.quaternion.copy(ballBody.quaternion);
- pins.forEach(p=>{
- p.group.position.set(p.body.position.x,p.body.position.y-.48,p.body.position.z);
- p.group.quaternion.copy(p.body.quaternion);
- });
- if(shot && ballBody.position.z < -27){
-  shot=false;
-  let fallen=pins.filter(p=>p.body.position.y<.15||Math.abs(p.body.quaternion.x)>.25||Math.abs(p.body.quaternion.z)>.25).length;
-  score+=fallen*10;
-  document.querySelector('#points').textContent=score;
-  beep(420,.25,.04);
- }
- renderer.render(scene,camera);
-}
-requestAnimationFrame(animate);
-addEventListener('resize',()=>{
- camera.aspect=innerWidth/(innerHeight-58);camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight-58);
-});
-</script>
-</body>
-</html>
+ renderer.render(scene,camera)}
+newGame();animate();
+</script></body></html>
