@@ -3,7 +3,27 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>ARIA BOWLING 3D</title>
-<style>
+
+/* ARIA BOWLING - Mobile Full Screen Fix */
+@media screen and (max-width: 600px) {
+  main {
+    padding: 6px !important;
+  }
+
+  #stage {
+    height: 72vh !important;
+    min-height: 500px !important;
+    max-height: 750px !important;
+    width: 100% !important;
+  }
+
+  canvas {
+    width: 100% !important;
+    height: 100% !important;
+  }
+}
+
+  <style>
 *{box-sizing:border-box}body{margin:0;background:#07111f;color:#f5f7fb;font-family:Tahoma,Arial,sans-serif}
 header{padding:13px;text-align:center;background:#101e31;border-bottom:1px solid #263a55}h1{font-size:22px;margin:0;color:#7dd3fc}header p{font-size:12px;color:#b8c5d6;margin:7px 0 0}
 main{max-width:980px;margin:auto;padding:12px}#stage{height:min(64vh,560px);min-height:340px;background:#0b1727;border:1px solid #29405d;border-radius:16px;overflow:hidden}
