@@ -12,7 +12,18 @@ canvas{display:block;width:100%;height:100%;touch-action:none}.panel{display:gri
 input{width:100%;accent-color:#38bdf8}button{border:0;border-radius:12px;background:#0284c7;color:white;font-weight:bold;padding:14px;width:100%;font-size:15px;margin-top:10px}
 button:disabled{opacity:.45}#status{text-align:center;color:#cbd5e1;font-size:13px;padding:12px;line-height:1.8}#score{text-align:center;font-size:14px;color:#fde68a;padding:5px}
 .hint{text-align:center;color:#9fb0c5;font-size:11px;margin:8px 0}
-@media(max-width:600px){.panel{grid-template-columns:1fr}#stage{height:55vh;min-height:330px}}
+@media(max-width:600px){
+  main{padding:8px}
+  #stage{
+    height:70svh;
+    min-height:460px;
+    max-height:680px;
+  }
+  .panel{
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+  }
+}
 .topbar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:10px 0}
 .player{font-size:13px;color:#dbeafe;background:#122238;border:1px solid #263d5a;padding:9px 12px;border-radius:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .menubtn{width:auto;margin:0;padding:10px 14px;background:#1e3a5f}
