@@ -8,13 +8,27 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#07111f;color:#f5f7fb;font-family:Tahoma,Arial,sans-serif}
+html,body{margin:0;min-height:100%;background:#07111f;color:#f5f7fb;font-family:Tahoma,Arial,sans-serif}
+body{overflow-x:hidden}
 header{padding:13px;text-align:center;background:#101e31;border-bottom:1px solid #263a55}
 h1{font-size:22px;margin:0;color:#7dd3fc}
 header p{font-size:12px;color:#b8c5d6;margin:7px 0 0}
-main{max-width:980px;margin:auto;padding:12px}
-#stage{height:min(64vh,560px);min-height:340px;background:#0b1727;border:1px solid #29405d;border-radius:16px;overflow:hidden;position:relative}
-canvas{display:block;width:100%;height:100%;touch-action:none}
+main{width:100%;max-width:980px;margin:auto;padding:10px}
+#stage{
+ height:min(72vh,650px);
+ min-height:420px;
+ background:#0b1727;
+ border:1px solid #29405d;
+ border-radius:16px;
+ overflow:hidden;
+ position:relative;
+}
+#stage canvas{
+ display:block;
+ width:100%;
+ height:100%;
+ touch-action:none;
+}
 .panel{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .control{background:#122238;border:1px solid #263d5a;border-radius:14px;padding:12px}
 label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px}
@@ -46,20 +60,49 @@ button:disabled{opacity:.45}
 .inlineRow button{width:auto;margin:0;padding:11px}
 .chatLog{min-height:55px;max-height:130px;overflow:auto}
 
+/* نمایش بزرگ زمین در موبایل */
 @media(max-width:600px){
-  main{padding:6px}
-  #stage{
-    height:72vh;
-    height:72svh;
-    min-height:500px;
-    max-height:750px;
-    width:100%;
-  }
-  #stage canvas{width:100%;height:100%}
-  .panel{grid-template-columns:1fr 1fr;gap:8px}
-  .topbar{gap:5px}
-  .player{font-size:11px;padding:9px 7px}
-  .menubtn{font-size:12px;padding:10px 8px}
+ html,body{
+   width:100%;
+   min-height:100%;
+ }
+
+ main{
+   width:100%;
+   padding:5px;
+ }
+
+ #stage{
+   width:100% !important;
+   height:85vh !important;
+   height:85dvh !important;
+   min-height:620px !important;
+   max-height:none !important;
+ }
+
+ #stage canvas{
+   width:100% !important;
+   height:100% !important;
+ }
+
+ .panel{
+   grid-template-columns:1fr 1fr;
+   gap:8px;
+ }
+
+ .topbar{
+   gap:5px;
+ }
+
+ .player{
+   font-size:11px;
+   padding:9px 7px;
+ }
+
+ .menubtn{
+   font-size:12px;
+   padding:10px 8px;
+ }
 }
 </style>
 </head>
@@ -72,34 +115,35 @@ button:disabled{opacity:.45}
 
 <main>
 <div class="topbar">
-  <div class="player" id="playerLabel">بازیکن: مهمان</div>
-  <div style="display:flex;gap:6px">
-    <button class="menubtn" id="socialOpen">👥 دوستان و آنلاین</button>
-    <button class="menubtn" id="menuOpen">⚙ تنظیمات</button>
-  </div>
+ <div class="player" id="playerLabel">بازیکن: مهمان</div>
+ <div style="display:flex;gap:6px">
+  <button class="menubtn" id="socialOpen">👥 دوستان و آنلاین</button>
+  <button class="menubtn" id="menuOpen">⚙ تنظیمات</button>
+ </div>
 </div>
 
 <div id="stage">
-  <div class="zoomlabel">زوم: دو انگشت / دکمه‌ها</div>
-  <div class="zoomtools">
-    <button id="zoomIn" aria-label="Zoom in">+</button>
-    <button id="zoomOut" aria-label="Zoom out">−</button>
-    <button id="zoomReset" aria-label="Reset zoom">↺</button>
-  </div>
+ <div class="zoomlabel">زوم: دو انگشت / دکمه‌ها</div>
+ <div class="zoomtools">
+  <button id="zoomIn" aria-label="Zoom in">+</button>
+  <button id="zoomOut" aria-label="Zoom out">−</button>
+  <button id="zoomReset" aria-label="Reset zoom">↺</button>
+ </div>
 </div>
 
 <div class="hint">خط آبی روی مسیر، جهت دقیق پرتاب توپ را قبل از پرتاب نشان می‌دهد.</div>
+
 <div id="score">امتیاز: ۰ | پرتاب: ۱ از ۲</div>
 
 <div class="panel">
-  <div class="control">
-    <label>زاویه پرتاب <b id="aimVal">۰°</b></label>
-    <input id="aim" type="range" min="-18" max="18" value="0">
-  </div>
-  <div class="control">
-    <label>قدرت پرتاب <b id="powerVal">۷۰٪</b></label>
-    <input id="power" type="range" min="35" max="100" value="70">
-  </div>
+ <div class="control">
+  <label>زاویه پرتاب <b id="aimVal">۰°</b></label>
+  <input id="aim" type="range" min="-18" max="18" value="0">
+ </div>
+ <div class="control">
+  <label>قدرت پرتاب <b id="powerVal">۷۰٪</b></label>
+  <input id="power" type="range" min="35" max="100" value="70">
+ </div>
 </div>
 
 <button id="throw">پرتاب توپ</button>
@@ -109,124 +153,121 @@ button:disabled{opacity:.45}
 
 <div class="modal" id="menuModal">
 <div class="modalbox">
-<h2>منوی ARIA BOWLING</h2>
+ <h2>منوی ARIA BOWLING</h2>
 
-<label for="playerName">نام بازیکن</label>
-<input id="playerName" type="text" maxlength="18" placeholder="نام خودت را وارد کن">
+ <label for="playerName">نام بازیکن</label>
+ <input id="playerName" type="text" maxlength="18" placeholder="نام خودت را وارد کن">
 
-<div class="checkrow">
-<input id="soundToggle" type="checkbox" checked>
-<label for="soundToggle" style="margin:0">صدای ملایم بازی</label>
-</div>
+ <div class="checkrow">
+  <input id="soundToggle" type="checkbox" checked>
+  <label for="soundToggle" style="margin:0">صدای ملایم بازی</label>
+ </div>
 
-<div class="checkrow">
-<input id="guideToggle" type="checkbox" checked>
-<label for="guideToggle" style="margin:0">نمایش خط راهنمای زاویه</label>
-</div>
+ <div class="checkrow">
+  <input id="guideToggle" type="checkbox" checked>
+  <label for="guideToggle" style="margin:0">نمایش خط راهنمای زاویه</label>
+ </div>
 
-<label>بزرگ‌نمایی دوربین</label>
-<input id="zoomRange" type="range" min="14" max="29" value="19">
+ <label>بزرگ‌نمایی دوربین</label>
+ <input id="zoomRange" type="range" min="14" max="29" value="19">
 
-<div class="modalactions">
-<button id="saveSettings">ذخیره تنظیمات</button>
-<button id="menuClose" style="background:#334155">بستن</button>
-</div>
+ <div class="modalactions">
+  <button id="saveSettings">ذخیره تنظیمات</button>
+  <button id="menuClose" style="background:#334155">بستن</button>
+ </div>
 
-<button id="menuNewGame" style="background:#475569">شروع بازی جدید</button>
+ <button id="menuNewGame" style="background:#475569">شروع بازی جدید</button>
 
-<p style="font-size:11px;color:#9fb0c5;line-height:1.8">
-نام و تنظیمات فعلاً روی همین دستگاه ذخیره می‌شوند. حساب آنلاین و رتبه‌بندی هنوز به سرور متصل نیست.
-</p>
+ <p style="font-size:11px;color:#9fb0c5;line-height:1.8">
+ نام و تنظیمات فعلاً روی همین دستگاه ذخیره می‌شوند. حساب آنلاین و رتبه‌بندی هنوز به سرور متصل نیست.
+ </p>
 </div>
 </div>
 
 <div class="modal" id="socialModal">
 <div class="modalbox">
-<h2>👥 بازی آنلاین و دوستان</h2>
+ <h2>👥 بازی آنلاین و دوستان</h2>
 
-<div class="onlineStatus" id="onlineStatus">● سرور آنلاین هنوز متصل نشده است</div>
+ <div class="onlineStatus" id="onlineStatus">● سرور آنلاین هنوز متصل نشده است</div>
 
-<button id="randomMatch" disabled>🎲 مسابقه تصادفی</button>
-<button id="inviteFriend" disabled style="background:#25634d">🤝 بازی با دوست</button>
+ <button id="randomMatch" disabled>🎲 مسابقه تصادفی</button>
+ <button id="inviteFriend" disabled style="background:#25634d">🤝 بازی با دوست</button>
 
-<label for="friendSearch">جست‌وجوی نام کاربری</label>
-<div class="inlineRow">
-<input id="friendSearch" type="text" maxlength="24" placeholder="نام کاربری دوست">
-<button id="searchFriend" disabled>جست‌وجو</button>
-</div>
+ <label for="friendSearch">جست‌وجوی نام کاربری</label>
+ <div class="inlineRow">
+  <input id="friendSearch" type="text" maxlength="24" placeholder="نام کاربری دوست">
+  <button id="searchFriend" disabled>جست‌وجو</button>
+ </div>
 
-<div id="friendResults" class="socialResult">پس از راه‌اندازی سرور، کاربران اینجا نمایش داده می‌شوند.</div>
+ <div id="friendResults" class="socialResult">پس از راه‌اندازی سرور، کاربران اینجا نمایش داده می‌شوند.</div>
 
-<label>فهرست دوستان</label>
-<div id="friendsList" class="socialResult">هنوز فهرست دوستان به سرور وصل نشده است.</div>
+ <label>فهرست دوستان</label>
+ <div id="friendsList" class="socialResult">هنوز فهرست دوستان به سرور وصل نشده است.</div>
 
-<label>پیام حین مسابقه</label>
-<div id="chatLog" class="chatLog">
-<div class="socialResult">گفت‌وگوی مسابقه پس از اتصال سرور فعال می‌شود.</div>
-</div>
+ <label>پیام حین مسابقه</label>
+ <div id="chatLog" class="chatLog">
+  <div class="socialResult">گفت‌وگوی مسابقه پس از اتصال سرور فعال می‌شود.</div>
+ </div>
 
-<div class="inlineRow">
-<input id="chatInput" type="text" maxlength="300" placeholder="پیام بنویس..." disabled>
-<button id="sendChat" disabled>ارسال</button>
-</div>
+ <div class="inlineRow">
+  <input id="chatInput" type="text" maxlength="300" placeholder="پیام بنویس..." disabled>
+  <button id="sendChat" disabled>ارسال</button>
+ </div>
 
-<div class="modalactions">
-<button id="socialClose" style="background:#334155">بستن</button>
-</div>
+ <div class="modalactions">
+  <button id="socialClose" style="background:#334155">بستن</button>
+ </div>
 
-<p style="font-size:11px;color:#9fb0c5;line-height:1.9">
-این بخش فعلاً رابط کاربری آماده است. برای جست‌وجوی واقعی کاربران، دوستی، مسابقه تصادفی و پیام‌رسانی باید سرور و پایگاه داده بازی راه‌اندازی شود.
-</p>
+ <p style="font-size:11px;color:#9fb0c5;line-height:1.9">
+ این بخش فعلاً رابط کاربری آماده است. برای جست‌وجوی واقعی کاربران، دوستی، مسابقه تصادفی و پیام‌رسانی باید سرور و پایگاه داده بازی راه‌اندازی شود.
+ </p>
 </div>
 </div>
 
 <script>
-// صدای بسیار ملایم: فقط برخورد و افتادن پین‌ها
 (function(){
  let ctx=null,enabled=true;
 
  function audio(){
-   if(!ctx){
-     const A=window.AudioContext||window.webkitAudioContext;
-     if(A)ctx=new A();
-   }
-   if(ctx&&ctx.state==="suspended")ctx.resume();
-   return ctx;
+  if(!ctx){
+   const A=window.AudioContext||window.webkitAudioContext;
+   if(A)ctx=new A();
+  }
+  if(ctx&&ctx.state==="suspended")ctx.resume();
+  return ctx;
  }
 
  function softTone(freq,duration,gain,slide){
-   const c=audio();
-   if(!c||!enabled)return;
+  const c=audio();
+  if(!c||!enabled)return;
 
-   const o=c.createOscillator();
-   const g=c.createGain();
-   const t=c.currentTime;
+  const o=c.createOscillator();
+  const g=c.createGain();
+  const t=c.currentTime;
 
-   o.type="sine";
-   o.frequency.setValueAtTime(freq,t);
+  o.type="sine";
+  o.frequency.setValueAtTime(freq,t);
 
-   if(slide){
-     o.frequency.exponentialRampToValueAtTime(
-       Math.max(30,freq+slide),t+duration
-     );
-   }
+  if(slide){
+   o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide),t+duration);
+  }
 
-   g.gain.setValueAtTime(.0001,t);
-   g.gain.linearRampToValueAtTime(gain,t+.015);
-   g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+  g.gain.setValueAtTime(.0001,t);
+  g.gain.linearRampToValueAtTime(gain,t+.015);
+  g.gain.exponentialRampToValueAtTime(.0001,t+duration);
 
-   o.connect(g);
-   g.connect(c.destination);
-   o.start(t);
-   o.stop(t+duration+.03);
+  o.connect(g);
+  g.connect(c.destination);
+  o.start(t);
+  o.stop(t+duration+.03);
  }
 
  window.ariaSfx={
-   setEnabled(v){enabled=!!v},
-   roll(){},
-   hit(){softTone(190,.09,.025,-65)},
-   fall(){softTone(125,.18,.035,-75)},
-   finish(){}
+  setEnabled(v){enabled=!!v},
+  roll(){},
+  hit(){softTone(190,.09,.025,-65)},
+  fall(){softTone(125,.18,.035,-75)},
+  finish(){}
  };
 })();
 </script>
@@ -257,8 +298,8 @@ let renderer;
 
 try{
  renderer=new THREE.WebGLRenderer({
-   antialias:true,
-   powerPreference:'high-performance'
+  antialias:true,
+  powerPreference:'high-performance'
  });
 }catch(err){
  stage.innerHTML='<div style="padding:24px;color:white;text-align:center">مرورگر این دستگاه از WebGL پشتیبانی نمی‌کند. لطفاً با Chrome به‌روز امتحان کن.</div>';
@@ -304,8 +345,8 @@ world.addContactMaterial(new CANNON.ContactMaterial(
 
 function staticBox(x,y,z,sx,sy,sz,color){
  const m=new THREE.Mesh(
-   new THREE.BoxGeometry(sx,sy,sz),
-   new THREE.MeshStandardMaterial({color,roughness:.72})
+  new THREE.BoxGeometry(sx,sy,sz),
+  new THREE.MeshStandardMaterial({color,roughness:.72})
  );
 
  m.position.set(x,y,z);
@@ -313,18 +354,18 @@ function staticBox(x,y,z,sx,sy,sz,color){
  scene.add(m);
 
  const b=new CANNON.Body({
-   mass:0,
-   type:CANNON.Body.STATIC,
-   material:laneMat,
-   shape:new CANNON.Box(new CANNON.Vec3(sx/2,sy/2,sz/2)),
-   position:new CANNON.Vec3(x,y,z)
+  mass:0,
+  type:CANNON.Body.STATIC,
+  material:laneMat,
+  shape:new CANNON.Box(new CANNON.Vec3(sx/2,sy/2,sz/2)),
+  position:new CANNON.Vec3(x,y,z)
  });
 
  world.addBody(b);
  return m;
 }
 
-// مسیر و دیواره‌ها ثابت هستند
+// مسیر و دیواره‌های ثابت
 staticBox(0,-.18,-5.2,5.2,.36,24,0x9b7548);
 staticBox(-2.68,.22,-5.2,.18,.45,24,0x64748b);
 staticBox(2.68,.22,-5.2,.18,.45,24,0x64748b);
@@ -334,26 +375,25 @@ const laneMarks=new THREE.Group();
 
 for(let x of [-1.7,-.85,0,.85,1.7]){
  const m=new THREE.Mesh(
-   new THREE.BoxGeometry(.022,.014,21),
-   new THREE.MeshBasicMaterial({
-     color:0xf4d7a1,
-     transparent:true,
-     opacity:.45
-   })
+  new THREE.BoxGeometry(.022,.014,21),
+  new THREE.MeshBasicMaterial({
+   color:0xf4d7a1,
+   transparent:true,
+   opacity:.45
+  })
  );
+
  m.position.set(x,.012,-5.2);
  laneMarks.add(m);
 }
 scene.add(laneMarks);
 
 // خط راهنمای پرتاب
-const guideMat=new THREE.MeshBasicMaterial({color:0x22d3ee});
 const guide=new THREE.Mesh(
  new THREE.BoxGeometry(.055,.025,1),
- guideMat
+ new THREE.MeshBasicMaterial({color:0x22d3ee})
 );
 scene.add(guide);
-guide.visible=true;
 
 const guideDot=new THREE.Mesh(
  new THREE.SphereGeometry(.11,16,12),
@@ -368,93 +408,65 @@ function updateGuide(){
 
  guide.position.copy(start).add(end).multiplyScalar(.5);
  guide.scale.z=start.distanceTo(end);
- guide.rotation.y=Math.atan2(
-   end.x-start.x,end.z-start.z
- );
+ guide.rotation.y=Math.atan2(end.x-start.x,end.z-start.z);
  guideDot.position.copy(end);
 }
 
 function makePin(x,z){
  const group=new THREE.Group();
 
- const white=new THREE.MeshStandardMaterial({
-   color:0xf8fafc,roughness:.28
- });
-
- const red=new THREE.MeshStandardMaterial({
-   color:0xdc2626,roughness:.35
- });
+ const white=new THREE.MeshStandardMaterial({color:0xf8fafc,roughness:.28});
+ const red=new THREE.MeshStandardMaterial({color:0xdc2626,roughness:.35});
 
  const profile=[
-   new THREE.Vector2(0,0),
-   new THREE.Vector2(.17,0),
-   new THREE.Vector2(.19,.10),
-   new THREE.Vector2(.21,.19),
-   new THREE.Vector2(.17,.34),
-   new THREE.Vector2(.105,.50),
-   new THREE.Vector2(.085,.65),
-   new THREE.Vector2(.12,.79),
-   new THREE.Vector2(.13,.91),
-   new THREE.Vector2(.08,1.02),
-   new THREE.Vector2(0,1.04)
+  new THREE.Vector2(0,0),
+  new THREE.Vector2(.17,0),
+  new THREE.Vector2(.19,.10),
+  new THREE.Vector2(.21,.19),
+  new THREE.Vector2(.17,.34),
+  new THREE.Vector2(.105,.50),
+  new THREE.Vector2(.085,.65),
+  new THREE.Vector2(.12,.79),
+  new THREE.Vector2(.13,.91),
+  new THREE.Vector2(.08,1.02),
+  new THREE.Vector2(0,1.04)
  ];
 
- const bodyMesh=new THREE.Mesh(
-   new THREE.LatheGeometry(profile,24),
-   white
- );
-
+ const bodyMesh=new THREE.Mesh(new THREE.LatheGeometry(profile,24),white);
  bodyMesh.position.y=-.52;
  bodyMesh.castShadow=true;
  group.add(bodyMesh);
 
  for(const yy of [.17,.25]){
-   const band=new THREE.Mesh(
-     new THREE.TorusGeometry(.105,.023,8,24),
-     red
-   );
-   band.rotation.x=Math.PI/2;
-   band.position.y=yy;
-   group.add(band);
+  const band=new THREE.Mesh(
+   new THREE.TorusGeometry(.105,.023,8,24),
+   red
+  );
+  band.rotation.x=Math.PI/2;
+  band.position.y=yy;
+  group.add(band);
  }
 
  group.position.set(x,.52,z);
  scene.add(group);
 
  const b=new CANNON.Body({
-   mass:1.05,
-   material:pinMat,
-   allowSleep:true,
-   sleepSpeedLimit:.12,
-   sleepTimeLimit:.8,
-   linearDamping:.12,
-   angularDamping:.2
+  mass:1.05,
+  material:pinMat,
+  allowSleep:true,
+  sleepSpeedLimit:.12,
+  sleepTimeLimit:.8,
+  linearDamping:.12,
+  angularDamping:.2
  });
 
- b.addShape(
-   new CANNON.Cylinder(.16,.19,.18,12),
-   new CANNON.Vec3(0,-.42,0)
- );
-
- b.addShape(
-   new CANNON.Cylinder(.10,.16,.34,12),
-   new CANNON.Vec3(0,-.16,0)
- );
-
- b.addShape(
-   new CANNON.Cylinder(.075,.10,.27,12),
-   new CANNON.Vec3(0,.145,0)
- );
-
- b.addShape(
-   new CANNON.Sphere(.105),
-   new CANNON.Vec3(0,.39,0)
- );
+ b.addShape(new CANNON.Cylinder(.16,.19,.18,12),new CANNON.Vec3(0,-.42,0));
+ b.addShape(new CANNON.Cylinder(.10,.16,.34,12),new CANNON.Vec3(0,-.16,0));
+ b.addShape(new CANNON.Cylinder(.075,.10,.27,12),new CANNON.Vec3(0,.145,0));
+ b.addShape(new CANNON.Sphere(.105),new CANNON.Vec3(0,.39,0));
 
  b.position.set(x,.52,z);
- b.addEventListener('collide',()=>{
-   window.ariaSfx?.hit();
- });
+ b.addEventListener('collide',()=>window.ariaSfx?.hit());
 
  world.addBody(b);
  return {mesh:group,body:b};
@@ -463,9 +475,9 @@ function makePin(x,z){
 const ballMesh=new THREE.Mesh(
  new THREE.SphereGeometry(.34,32,24),
  new THREE.MeshStandardMaterial({
-   color:0x1687e8,
-   metalness:.2,
-   roughness:.22
+  color:0x1687e8,
+  metalness:.2,
+  roughness:.22
  })
 );
 
@@ -492,16 +504,16 @@ function makeRack(){
  pins=[];
 
  const rows=[
-   [0],
-   [-.29,.29],
-   [-.58,0,.58],
-   [-.87,-.29,.29,.87]
+  [0],
+  [-.29,.29],
+  [-.58,0,.58],
+  [-.87,-.29,.29,.87]
  ];
 
  rows.forEach((xs,row)=>{
-   xs.forEach(x=>{
-     pins.push(makePin(x,-10.8-row*.58));
-   });
+  xs.forEach(x=>{
+   pins.push(makePin(x,-10.8-row*.58));
+  });
  });
 }
 
@@ -523,8 +535,8 @@ function updateScore(){
 
 function newGame(){
  for(const p of pins){
-   world.removeBody(p.body);
-   scene.remove(p.mesh);
+  world.removeBody(p.body);
+  scene.remove(p.mesh);
  }
 
  pins=[];
@@ -539,8 +551,7 @@ function newGame(){
  updateScore();
 
  $('#throw').disabled=false;
- statusEl.textContent=
- 'مسیر و دیواره‌ها ثابت‌اند. خط آبی جهت پرتاب را نشان می‌دهد.';
+ statusEl.textContent='مسیر و دیواره‌ها ثابت‌اند. خط آبی جهت پرتاب را نشان می‌دهد.';
 }
 
 function launch(){
@@ -556,13 +567,12 @@ function launch(){
  ballBody.position.set(0,.36,2.7);
 
  ballBody.velocity.set(
-   Math.sin(a)*(3+2*p),
-   0,
-   -(18+10*p)
+  Math.sin(a)*(3+2*p),
+  0,
+  -(18+10*p)
  );
 
  ballBody.angularVelocity.set(0,0,0);
-
  rolling=true;
  settle=0;
  throwCount++;
@@ -570,8 +580,7 @@ function launch(){
  $('#throw').disabled=true;
  updateScore();
 
- statusEl.textContent=
- 'توپ حرکت کرد؛ برخورد پین‌ها را تماشا کن.';
+ statusEl.textContent='توپ حرکت کرد؛ برخورد پین‌ها را تماشا کن.';
 }
 
 $('#throw').addEventListener('click',launch);
@@ -610,44 +619,35 @@ function setZoom(v){
  $('#zoomRange').value=cameraDistance;
 }
 
-$('#zoomIn').addEventListener('click',()=>{
- setZoom(cameraDistance-1.5);
-});
-
-$('#zoomOut').addEventListener('click',()=>{
- setZoom(cameraDistance+1.5);
-});
-
-$('#zoomReset').addEventListener('click',()=>{
- setZoom(19);
-});
+$('#zoomIn').addEventListener('click',()=>setZoom(cameraDistance-1.5));
+$('#zoomOut').addEventListener('click',()=>setZoom(cameraDistance+1.5));
+$('#zoomReset').addEventListener('click',()=>setZoom(19));
 
 stage.addEventListener('wheel',e=>{
  e.preventDefault();
  setZoom(cameraDistance+(e.deltaY>0?1.2:-1.2));
 },{passive:false});
 
-// زوم دو انگشتی موبایل
 let pinchStart=0;
 let pinchZoom=19;
 
 stage.addEventListener('touchstart',e=>{
  if(e.touches.length===2){
-   pinchStart=Math.hypot(
-     e.touches[0].clientX-e.touches[1].clientX,
-     e.touches[0].clientY-e.touches[1].clientY
-   );
-   pinchZoom=cameraDistance;
+  pinchStart=Math.hypot(
+   e.touches[0].clientX-e.touches[1].clientX,
+   e.touches[0].clientY-e.touches[1].clientY
+  );
+  pinchZoom=cameraDistance;
  }
 },{passive:true});
 
 stage.addEventListener('touchmove',e=>{
  if(e.touches.length===2&&pinchStart>0){
-   const d=Math.hypot(
-     e.touches[0].clientX-e.touches[1].clientX,
-     e.touches[0].clientY-e.touches[1].clientY
-   );
-   setZoom(pinchZoom-(d-pinchStart)*.025);
+  const d=Math.hypot(
+   e.touches[0].clientX-e.touches[1].clientX,
+   e.touches[0].clientY-e.touches[1].clientY
+  );
+  setZoom(pinchZoom-(d-pinchStart)*.025);
  }
 },{passive:true});
 
@@ -663,28 +663,17 @@ $('#saveSettings').addEventListener('click',()=>{
  const name=$('#playerName').value.trim()||'مهمان';
 
  $('#playerLabel').textContent='بازیکن: '+name;
-
  guide.visible=$('#guideToggle').checked;
  setZoom(Number($('#zoomRange').value));
 
  try{
-   localStorage.setItem('ariaBowlingName',name);
-   localStorage.setItem(
-     'ariaBowlingGuide',
-     $('#guideToggle').checked?'1':'0'
-   );
-   localStorage.setItem(
-     'ariaBowlingZoom',
-     String(cameraDistance)
-   );
-   localStorage.setItem(
-     'ariaBowlingSound',
-     $('#soundToggle').checked?'1':'0'
-   );
+  localStorage.setItem('ariaBowlingName',name);
+  localStorage.setItem('ariaBowlingGuide',$('#guideToggle').checked?'1':'0');
+  localStorage.setItem('ariaBowlingZoom',String(cameraDistance));
+  localStorage.setItem('ariaBowlingSound',$('#soundToggle').checked?'1':'0');
  }catch(e){}
 
  window.ariaSfx?.setEnabled($('#soundToggle').checked);
-
  $('#menuModal').classList.remove('show');
  statusEl.textContent='تنظیمات ذخیره شد.';
 });
@@ -694,30 +683,28 @@ $('#menuNewGame').addEventListener('click',()=>{
  $('#menuModal').classList.remove('show');
 });
 
-// بازیابی تنظیمات ذخیره‌شده
+// بازیابی تنظیمات
 try{
  const savedName=localStorage.getItem('ariaBowlingName');
 
  if(savedName){
-   $('#playerName').value=savedName;
-   $('#playerLabel').textContent='بازیکن: '+savedName;
+  $('#playerName').value=savedName;
+  $('#playerLabel').textContent='بازیکن: '+savedName;
  }
 
  const gz=localStorage.getItem('ariaBowlingZoom');
  if(gz)setZoom(Number(gz));
 
  const gg=localStorage.getItem('ariaBowlingGuide');
-
  if(gg!==null){
-   $('#guideToggle').checked=gg==='1';
-   guide.visible=gg==='1';
+  $('#guideToggle').checked=gg==='1';
+  guide.visible=gg==='1';
  }
 
  const ss=localStorage.getItem('ariaBowlingSound');
-
  if(ss!==null){
-   $('#soundToggle').checked=ss==='1';
-   window.ariaSfx?.setEnabled(ss==='1');
+  $('#soundToggle').checked=ss==='1';
+  window.ariaSfx?.setEnabled(ss==='1');
  }
 }catch(e){}
 
@@ -725,7 +712,7 @@ $('#zoomRange').addEventListener('input',e=>{
  setZoom(Number(e.target.value));
 });
 
-// تنظیم اندازه صحنه
+// تنظیم اندازه صحنه سه‌بعدی
 function resize(){
  const w=stage.clientWidth;
  const h=stage.clientHeight;
@@ -746,54 +733,53 @@ function animate(){
  requestAnimationFrame(animate);
 
  const dt=Math.min(clock.getDelta(),.033);
-
  world.step(1/60,dt,4);
 
  ballMesh.position.copy(ballBody.position);
  ballMesh.quaternion.copy(ballBody.quaternion);
 
  for(const p of pins){
-   p.mesh.position.copy(p.body.position);
-   p.mesh.quaternion.copy(p.body.quaternion);
+  p.mesh.position.copy(p.body.position);
+  p.mesh.quaternion.copy(p.body.quaternion);
  }
 
  if(rolling){
-   const stopped=
-     ballBody.velocity.length()<.2&&
-     pins.every(p=>
-       p.body.velocity.length()<.2&&
-       p.body.angularVelocity.length()<.25
-     );
+  const stopped=
+   ballBody.velocity.length()<.2&&
+   pins.every(p=>
+    p.body.velocity.length()<.2&&
+    p.body.angularVelocity.length()<.25
+   );
 
-   if(stopped)settle+=dt;
-   else settle=0;
+  if(stopped)settle+=dt;
+  else settle=0;
 
-   if(settle>1.1||ballBody.position.z < -17){
-     rolling=false;
+  if(settle>1.1||ballBody.position.z < -17){
+   rolling=false;
 
-     const down=pins.filter(p=>
-       p.body.position.y<.34||
-       Math.abs(p.body.quaternion.x)>.32||
-       Math.abs(p.body.quaternion.z)>.32
-     ).length();
+   const down=pins.filter(p=>
+    p.body.position.y<.34||
+    Math.abs(p.body.quaternion.x)>.32||
+    Math.abs(p.body.quaternion.z)>.32
+   ).length();
 
-     score+=down;
-     updateScore();
+   score+=down;
+   updateScore();
 
-     if(down>0)window.ariaSfx?.fall();
+   if(down>0)window.ariaSfx?.fall();
 
-     statusEl.textContent=
-       `${down} پین افتاد. ${
-         throwCount<2
-         ?'برای پرتاب دوم آماده‌ای.'
-         :'راند تمام شد؛ برای شروع دوباره دکمه را بزن.'
-       }`;
+   statusEl.textContent=
+    `${down} پین افتاد. ${
+     throwCount<2
+     ?'برای پرتاب دوم آماده‌ای.'
+     :'راند تمام شد؛ برای شروع دوباره دکمه را بزن.'
+    }`;
 
-     if(throwCount<2){
-       resetBall();
-       $('#throw').disabled=false;
-     }
+   if(throwCount<2){
+    resetBall();
+    $('#throw').disabled=false;
    }
+  }
  }
 
  renderer.render(scene,camera);
